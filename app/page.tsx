@@ -185,21 +185,24 @@ const content = {
     location: "Remote • USA",
   },
   footer: {
-    note: "© " + new Date().getFullYear() + " NeuralForge AI. All rights reserved.",
+    note:
+      "© " + new Date().getFullYear() + " NeuralForge AI. All rights reserved.",
   },
 };
 
-function cn(...classes) {
-  return classes.filter(Boolean).join(" ");
+type ClassValue = string | false | null | undefined;
+
+function cn(...classes: ClassValue[]): string {
+  return classes.filter((c): c is string => Boolean(c)).join(" ");
 }
 
-function useActiveSection(ids) {
-  const [active, setActive] = useState(ids?.[0] ?? "home");
+function useActiveSection(ids: string[]): string {
+  const [active, setActive] = useState<string>(ids?.[0] ?? "home");
 
   useEffect(() => {
     const elements = (ids ?? [])
       .map((id) => document.getElementById(id))
-      .filter(Boolean);
+      .filter((el): el is HTMLElement => Boolean(el));
 
     if (!elements.length) return;
 
@@ -213,7 +216,11 @@ function useActiveSection(ids) {
           );
         if (visible[0]?.target?.id) setActive(visible[0].target.id);
       },
-      { root: null, rootMargin: "-20% 0px -70% 0px", threshold: [0.05, 0.1, 0.2] }
+      {
+        root: null,
+        rootMargin: "-20% 0px -70% 0px",
+        threshold: [0.05, 0.1, 0.2],
+      }
     );
 
     elements.forEach((el) => obs.observe(el));
@@ -223,7 +230,7 @@ function useActiveSection(ids) {
   return active;
 }
 
-function Pill({ children }) {
+function Pill({ children }: { children: React.ReactNode }) {
   return (
     <span className="inline-flex items-center rounded-full border border-zinc-200 bg-white/70 px-3 py-1 text-sm text-zinc-700 shadow-sm backdrop-blur">
       {children}
@@ -231,7 +238,19 @@ function Pill({ children }) {
   );
 }
 
-function Section({ id, eyebrow, title, subtitle, children }) {
+function Section({
+  id,
+  eyebrow,
+  title,
+  subtitle,
+  children,
+}: {
+  id: string;
+  eyebrow?: string;
+  title: string;
+  subtitle?: string;
+  children: React.ReactNode;
+}) {
   return (
     <section id={id} className="scroll-mt-24 py-16 sm:py-20">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
@@ -245,7 +264,9 @@ function Section({ id, eyebrow, title, subtitle, children }) {
             {title}
           </h2>
           {subtitle ? (
-            <p className="mt-3 text-base leading-relaxed text-zinc-600">{subtitle}</p>
+            <p className="mt-3 text-base leading-relaxed text-zinc-600">
+              {subtitle}
+            </p>
           ) : null}
         </div>
         <div className="mt-10">{children}</div>
@@ -254,7 +275,17 @@ function Section({ id, eyebrow, title, subtitle, children }) {
   );
 }
 
-function FeatureCard({ icon: Icon, title, desc }) {
+type IconType = React.ComponentType<{ className?: string }>;
+
+function FeatureCard({
+  icon: Icon,
+  title,
+  desc,
+}: {
+  icon: IconType;
+  title: string;
+  desc: string;
+}) {
   return (
     <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
       <div className="flex items-start gap-4">
@@ -270,7 +301,7 @@ function FeatureCard({ icon: Icon, title, desc }) {
   );
 }
 
-function Tag({ children }) {
+function Tag({ children }: { children: React.ReactNode }) {
   return (
     <span className="inline-flex items-center rounded-full bg-zinc-100 px-3 py-1 text-xs font-medium text-zinc-700">
       {children}
@@ -278,7 +309,15 @@ function Tag({ children }) {
   );
 }
 
-function PricingCard({ plan }) {
+type PricingPlan = {
+  name: string;
+  price: string;
+  note: string;
+  features: string[];
+  featured: boolean;
+};
+
+function PricingCard({ plan }: { plan: PricingPlan }) {
   return (
     <div
       className={cn(
@@ -300,7 +339,9 @@ function PricingCard({ plan }) {
           <div className="mt-1 text-sm text-zinc-600">{plan.note}</div>
         </div>
         <div className="text-right">
-          <div className="text-2xl font-semibold tracking-tight text-zinc-900">{plan.price}</div>
+          <div className="text-2xl font-semibold tracking-tight text-zinc-900">
+            {plan.price}
+          </div>
         </div>
       </div>
 
@@ -331,7 +372,17 @@ function PricingCard({ plan }) {
   );
 }
 
-function FAQItem({ item, open, onToggle }) {
+type FAQ = { q: string; a: string };
+
+function FAQItem({
+  item,
+  open,
+  onToggle,
+}: {
+  item: FAQ;
+  open: boolean;
+  onToggle: () => void;
+}) {
   return (
     <button
       type="button"
@@ -355,12 +406,15 @@ function FAQItem({ item, open, onToggle }) {
 }
 
 export default function WebsiteStarter() {
-  const ids = useMemo(() => ["home", "services", "work", "pricing", "faq", "contact"], []);
+  const ids = useMemo(
+    () => ["home", "services", "work", "pricing", "faq", "contact"],
+    []
+  );
   const active = useActiveSection(ids);
   const [menuOpen, setMenuOpen] = useState(false);
-  const [faqOpen, setFaqOpen] = useState(0);
+  const [faqOpen, setFaqOpen] = useState<number>(0);
 
-  const scrollTo = (href) => {
+  const scrollTo = (href: string) => {
     const id = href?.startsWith("#") ? href.slice(1) : href;
     const el = document.getElementById(id);
     if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
@@ -406,7 +460,9 @@ export default function WebsiteStarter() {
                   }}
                   className={cn(
                     "rounded-xl px-3 py-2 text-sm font-medium transition",
-                    isActive ? "bg-zinc-900 text-white" : "text-zinc-700 hover:bg-zinc-100"
+                    isActive
+                      ? "bg-zinc-900 text-white"
+                      : "text-zinc-700 hover:bg-zinc-100"
                   )}
                 >
                   {n.label}
@@ -555,20 +611,17 @@ export default function WebsiteStarter() {
                     A practical blueprint for shipping reliable AI.
                   </div>
                   <div className="mt-6 grid gap-3 sm:grid-cols-2">
-                    {[
-                      "Use-case scope",
-                      "Data access",
-                      "Evaluation",
-                      "Monitoring",
-                    ].map((x) => (
-                      <div
-                        key={x}
-                        className="rounded-2xl border border-zinc-200 bg-white p-4"
-                      >
-                        <div className="text-sm font-semibold">{x}</div>
-                        <div className="mt-1 text-xs text-zinc-600">Configured to your team.</div>
-                      </div>
-                    ))}
+                    {["Use-case scope", "Data access", "Evaluation", "Monitoring"].map(
+                      (x) => (
+                        <div
+                          key={x}
+                          className="rounded-2xl border border-zinc-200 bg-white p-4"
+                        >
+                          <div className="text-sm font-semibold">{x}</div>
+                          <div className="mt-1 text-xs text-zinc-600">Configured to your team.</div>
+                        </div>
+                      )
+                    )}
                   </div>
                 </div>
 
@@ -594,26 +647,43 @@ export default function WebsiteStarter() {
           </div>
 
           <div className="mt-10 grid gap-3 sm:grid-cols-3">
-            {["Security-first", "Citations + evaluation", "Human-in-the-loop"].map((t) => (
-              <div
-                key={t}
-                className="rounded-2xl border border-zinc-200 bg-white p-4 text-sm text-zinc-700 shadow-sm"
-              >
-                {t}
-              </div>
-            ))}
+            {["Security-first", "Citations + evaluation", "Human-in-the-loop"].map(
+              (t) => (
+                <div
+                  key={t}
+                  className="rounded-2xl border border-zinc-200 bg-white p-4 text-sm text-zinc-700 shadow-sm"
+                >
+                  {t}
+                </div>
+              )
+            )}
           </div>
         </div>
 
-        <Section id="services" eyebrow="Solutions" title={content.services.title} subtitle={content.services.subtitle}>
+        <Section
+          id="services"
+          eyebrow="Solutions"
+          title={content.services.title}
+          subtitle={content.services.subtitle}
+        >
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
             {content.services.items.map((s) => (
-              <FeatureCard key={s.title} icon={s.icon} title={s.title} desc={s.desc} />
+              <FeatureCard
+                key={s.title}
+                icon={s.icon as unknown as IconType}
+                title={s.title}
+                desc={s.desc}
+              />
             ))}
           </div>
         </Section>
 
-        <Section id="work" eyebrow="Case Studies" title={content.work.title} subtitle={content.work.subtitle}>
+        <Section
+          id="work"
+          eyebrow="Case Studies"
+          title={content.work.title}
+          subtitle={content.work.subtitle}
+        >
           <div className="grid gap-4 lg:grid-cols-3">
             {content.work.items.map((w) => (
               <div
@@ -655,10 +725,15 @@ export default function WebsiteStarter() {
           </div>
         </Section>
 
-        <Section id="pricing" eyebrow="Pricing" title={content.pricing.title} subtitle={content.pricing.subtitle}>
+        <Section
+          id="pricing"
+          eyebrow="Pricing"
+          title={content.pricing.title}
+          subtitle={content.pricing.subtitle}
+        >
           <div className="grid gap-4 lg:grid-cols-3">
             {content.pricing.plans.map((p) => (
-              <PricingCard key={p.name} plan={p} />
+              <PricingCard key={p.name} plan={p as PricingPlan} />
             ))}
           </div>
         </Section>
@@ -668,7 +743,7 @@ export default function WebsiteStarter() {
             {content.faq.items.map((item, idx) => (
               <FAQItem
                 key={item.q}
-                item={item}
+                item={item as FAQ}
                 open={faqOpen === idx}
                 onToggle={() => setFaqOpen((v) => (v === idx ? -1 : idx))}
               />
